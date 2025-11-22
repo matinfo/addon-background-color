@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and Zip (Chrome)
+        run: npm run zip
+
+      - name: Build and Zip (Firefox)
+        run: npm run zip:firefox
+
+      - name: Upload Artifact (Chrome)
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-chrome
+          path: .output/*-chrome.zip
+
+      - name: Upload Artifact (Firefox)
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-firefox
+          path: .output/*-firefox.zip
